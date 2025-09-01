@@ -1,0 +1,45 @@
+from flask import Flask
+from flask_login import LoginManager, UserMixin
+
+from config import Config
+
+login_manager = LoginManager()
+login_manager.login_view = 'auth.login'
+
+# Mock user store
+USERS = {
+    'admin': {'id': 'admin', 'password': 'password'}
+}
+
+class User(UserMixin):
+    def __init__(self, id):
+        self.id = id
+
+    def get_id(self):
+        return self.id
+
+@login_manager.user_loader
+def load_user(user_id):
+    if user_id in USERS:
+        return User(user_id)
+    return None
+
+def create_app():
+    app = Flask(__name__)
+    app.config.from_object(Config)
+
+    login_manager.init_app(app)
+
+    from app.main.routes import main_bp
+    from app.auth.routes import auth_bp
+    from app.system.routes import system_bp
+
+    app.register_blueprint(main_bp)
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(system_bp)
+
+    return app
+
+if __name__ == '__main__':
+    app = create_app()
+    app.run(host='0.0.0.0', port=5001, debug=True)
