@@ -22,6 +22,9 @@ PROCESSES = {
 # Store for process chains
 PROCESS_CHAINS = {}
 
+# Store for global variables
+GLOBAL_VARIABLES = {}
+
 class User(UserMixin):
     def __init__(self, id):
         self.id = id

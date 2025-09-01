@@ -22,6 +22,10 @@
             text-decoration: none; display: inline-block;
         }
         .btn:hover { background: #0056b3; }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
         .flash-message {
             color: #155724;
             background: #d4edda;
@@ -70,6 +74,18 @@
         .section {
             margin-bottom: 30px;
         }
+        .variable-item {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .variable-name {
+            font-weight: bold;
+        }
     </style>
 </head>
 <body>
@@ -98,6 +114,40 @@
                         <input type="text" id="chain_name" name="chain_name" required>
                     </div>
                     <button class="btn" type="submit">Create Chain</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Global Variables</h3>
+            <div class="card">
+                {% if global_vars %}
+                    {% for var_name, var_value in global_vars.items() %}
+                        <div class="variable-item">
+                            <div>
+                                <div class="variable-name">{{ var_name }}</div>
+                                <div>Value: {{ var_value }}</div>
+                                <div><small>Reference as: <code>${{ '${' }}{{ var_name }}}</code></small></div>
+                            </div>
+                            <form method="post" action="{{ url_for('main.delete_global_variable', var_name=var_name) }}">
+                                <button type="submit" class="btn btn-sm" style="background-color: #dc3545;">Delete</button>
+                            </form>
+                        </div>
+                    {% endfor %}
+                {% else %}
+                    <p>No global variables defined yet.</p>
+                {% endif %}
+
+                <form method="post" action="{{ url_for('main.add_global_variable') }}" style="margin-top: 20px;">
+                    <div class="form-group">
+                        <label for="var_name">Variable Name:</label>
+                        <input type="text" id="var_name" name="var_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="var_value">Variable Value:</label>
+                        <input type="text" id="var_value" name="var_value" required>
+                    </div>
+                    <button class="btn" type="submit">Add Global Variable</button>
                 </form>
             </div>
         </div>

@@ -66,6 +66,7 @@ The app will be available at [http://localhost:5001](http://localhost:5001).
 - Application factory pattern for scalability
 - User authentication with Flask-Login (mock user store)
 - Custom process chain creation and execution
+- Global and chain-specific variables
 - Health and metrics endpoints for system monitoring
 
 ### Process Chains
@@ -78,14 +79,36 @@ The application allows you to:
 - Execute individual steps or entire chains
 - Restart/reset individual process steps
 
+### Variables Management
+
+The application provides two types of variables:
+
+1. **Global Variables**: Available to all process chains
+   - Created and managed from the dashboard
+   - Read-only in the chain view
+
+2. **Chain-Specific Variables**: Only available to a specific chain
+   - Created and managed from the chain view
+   - Can override global variables for that specific chain
+
+#### Using Variables in Processes
+
+You can reference variables in your process steps using the `${variable_name}` syntax:
+
+- Example: "Connect to server at `${server_address}` on port `${port}`"
+- During execution, the variables will be replaced with their actual values
+- Chain variables take precedence over global variables with the same name
+
 #### Workflow:
 
 1. Create a new chain with a name
 2. Add custom process steps with names and descriptions
-3. View the chain with all its steps
-4. Execute individual steps or the entire chain
-5. Monitor process status
-6. Restart steps as needed
+3. Define chain-specific variables as needed
+4. Reference global variables when necessary
+5. View the chain with all its steps and variables
+6. Execute individual steps or the entire chain
+7. Monitor process status
+8. Restart steps as needed
 
 ## Default Credentials
 

@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
 from flask_login import login_required, current_user
-import uuid, time
-from app import PROCESSES, PROCESS_CHAINS
+import uuid, time, re
+from app import PROCESSES, PROCESS_CHAINS, GLOBAL_VARIABLES
 
 main_bp = Blueprint('main', __name__)
 
@@ -14,7 +14,8 @@ def index():
 def dashboard():
     return render_template('dashboard.html',
                           user=current_user,
-                          chains=PROCESS_CHAINS)
+                          chains=PROCESS_CHAINS,
+                          global_vars=GLOBAL_VARIABLES)
 
 @main_bp.route('/create_chain', methods=['POST'])
 @login_required
@@ -28,11 +29,12 @@ def create_chain():
     # Create a unique ID for the chain
     chain_id = str(uuid.uuid4())
 
-    # Store the chain with empty process list
+    # Store the chain with empty process list and variables dictionary
     PROCESS_CHAINS[chain_id] = {
         'id': chain_id,
         'name': chain_name,
         'processes': [],
+        'variables': {},
         'created_by': current_user.id
     }
 
@@ -45,7 +47,8 @@ def view_chain(chain_id):
     if chain_id in PROCESS_CHAINS:
         return render_template('view_chain.html',
                               user=current_user,
-                              chain=PROCESS_CHAINS[chain_id])
+                              chain=PROCESS_CHAINS[chain_id],
+                              global_vars=GLOBAL_VARIABLES)
 
     flash('Process chain not found', 'danger')
     return redirect(url_for('main.dashboard'))
@@ -79,6 +82,29 @@ def add_step(chain_id):
     flash(f'Step "{step_name}" added to the chain', 'success')
     return redirect(url_for('main.view_chain', chain_id=chain_id))
 
+def substitute_variables(text, chain_id):
+    """Replace variable references ${var_name} with their values"""
+    if not text:
+        return text
+
+    # Get chain variables and global variables
+    chain_vars = PROCESS_CHAINS[chain_id]['variables'] if chain_id in PROCESS_CHAINS else {}
+
+    # Find all variable references
+    var_pattern = re.compile(r'\${([^}]+)}')
+
+    def replace_var(match):
+        var_name = match.group(1)
+        # Chain variables take precedence over global variables
+        if var_name in chain_vars:
+            return str(chain_vars[var_name])
+        elif var_name in GLOBAL_VARIABLES:
+            return str(GLOBAL_VARIABLES[var_name])
+        else:
+            return f"${{{var_name}}}"  # Keep the original if variable not found
+
+    return var_pattern.sub(replace_var, text)
+
 @main_bp.route('/execute_step/<chain_id>/<step_index>', methods=['POST'])
 @login_required
 def execute_step(chain_id, step_index):
@@ -94,13 +120,24 @@ def execute_step(chain_id, step_index):
             flash('Invalid process step', 'danger')
             return redirect(url_for('main.view_chain', chain_id=chain_id))
 
-        # Simulate execution
-        processes[step_index]['status'] = 'running'
-        time.sleep(1)  # Simulate work
-        processes[step_index]['status'] = 'completed'
-        processes[step_index]['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
+        # Get the process step and prepare for execution
+        process = processes[step_index]
+        process['status'] = 'running'
 
-        flash(f'Process step "{processes[step_index]["name"]}" executed successfully', 'success')
+        # Substitute variables in process description (for demonstration)
+        execution_description = substitute_variables(process['description'], chain_id)
+
+        # Log the execution with substituted variables
+        print(f"Executing: {process['name']} - {execution_description}")
+
+        # Simulate work
+        time.sleep(1)
+
+        # Update status
+        process['status'] = 'completed'
+        process['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+        flash(f'Process step "{process["name"]}" executed successfully', 'success')
     except Exception as e:
         flash(f'Error executing process: {str(e)}', 'danger')
 
@@ -143,7 +180,16 @@ def execute_chain(chain_id):
         # Execute each process in the chain
         for i, process in enumerate(chain['processes']):
             process['status'] = 'running'
-            time.sleep(0.5)  # Simulate work
+
+            # Substitute variables in process description (for demonstration)
+            execution_description = substitute_variables(process['description'], chain_id)
+
+            # Log the execution with substituted variables
+            print(f"Executing chain step {i+1}: {process['name']} - {execution_description}")
+
+            # Simulate work
+            time.sleep(0.5)
+
             process['status'] = 'completed'
             process['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
 
@@ -152,3 +198,65 @@ def execute_chain(chain_id):
 
     flash('Process chain not found', 'danger')
     return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/add_global_variable', methods=['POST'])
+@login_required
+def add_global_variable():
+    var_name = request.form.get('var_name')
+    var_value = request.form.get('var_value')
+
+    if not var_name:
+        flash('Variable name is required', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    # Add or update the global variable
+    GLOBAL_VARIABLES[var_name] = var_value
+
+    flash(f'Global variable "{var_name}" added/updated successfully', 'success')
+    return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/delete_global_variable/<var_name>', methods=['POST'])
+@login_required
+def delete_global_variable(var_name):
+    if var_name in GLOBAL_VARIABLES:
+        del GLOBAL_VARIABLES[var_name]
+        flash(f'Global variable "{var_name}" deleted', 'success')
+    else:
+        flash(f'Global variable "{var_name}" not found', 'danger')
+
+    return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/add_chain_variable/<chain_id>', methods=['POST'])
+@login_required
+def add_chain_variable(chain_id):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    var_name = request.form.get('var_name')
+    var_value = request.form.get('var_value')
+
+    if not var_name:
+        flash('Variable name is required', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    # Add or update the chain-specific variable
+    PROCESS_CHAINS[chain_id]['variables'][var_name] = var_value
+
+    flash(f'Chain variable "{var_name}" added/updated successfully', 'success')
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+@main_bp.route('/delete_chain_variable/<chain_id>/<var_name>', methods=['POST'])
+@login_required
+def delete_chain_variable(chain_id, var_name):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    if var_name in PROCESS_CHAINS[chain_id]['variables']:
+        del PROCESS_CHAINS[chain_id]['variables'][var_name]
+        flash(f'Chain variable "{var_name}" deleted', 'success')
+    else:
+        flash(f'Chain variable "{var_name}" not found', 'danger')
+
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
