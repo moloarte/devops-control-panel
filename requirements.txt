@@ -1,0 +1,5 @@
+Flask
+Flask-Login
+python-dotenv
+cryptography>=45.0.0
+

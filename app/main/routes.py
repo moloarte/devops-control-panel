@@ -1,7 +1,11 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
+from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify, send_file
 from flask_login import login_required, current_user
-import uuid, time, re
-from app import PROCESSES, PROCESS_CHAINS, GLOBAL_VARIABLES
+import uuid, time, re, json, base64, os
+from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+from io import BytesIO
+from app import PROCESSES, PROCESS_CHAINS, GLOBAL_VARIABLES, SALT_KEY
 
 main_bp = Blueprint('main', __name__)
 
@@ -310,3 +314,114 @@ def delete_chain_variable(chain_id, var_name):
         flash(f'Chain variable "{var_name}" not found', 'danger')
 
     return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+def generate_key(salt_key):
+    """Generate encryption key from salt key"""
+    if not salt_key:
+        return None
+
+    # Convert string to bytes
+    salt = salt_key.encode('utf-8')
+    # Use PBKDF2 to derive a key from the password
+    kdf = PBKDF2HMAC(
+        algorithm=hashes.SHA256(),
+        length=32,
+        salt=salt,
+        iterations=100000,
+    )
+    key = base64.urlsafe_b64encode(kdf.derive(salt))
+    return key
+
+@main_bp.route('/set_salt_key', methods=['POST'])
+@login_required
+def set_salt_key():
+    global SALT_KEY
+    salt_key = request.form.get('salt_key')
+
+    if not salt_key:
+        flash('Salt key cannot be empty', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    SALT_KEY = salt_key
+    flash('Salt key has been set successfully', 'success')
+    return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/export_config')
+@login_required
+def export_config():
+    global SALT_KEY
+
+    if not SALT_KEY:
+        flash('Please set a salt key before exporting', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    try:
+        # Prepare configuration data
+        config = {
+            'chains': PROCESS_CHAINS,
+            'global_variables': GLOBAL_VARIABLES
+        }
+
+        # Convert to JSON
+        config_json = json.dumps(config, indent=2)
+
+        # Encrypt the configuration
+        key = generate_key(SALT_KEY)
+        fernet = Fernet(key)
+        encrypted_config = fernet.encrypt(config_json.encode('utf-8'))
+
+        # Create a BytesIO object for the file
+        buffer = BytesIO()
+        buffer.write(encrypted_config)
+        buffer.seek(0)
+
+        # Send the file for download
+        return send_file(
+            buffer,
+            mimetype='application/octet-stream',
+            as_attachment=True,
+            download_name='restoreui_config.enc'
+        )
+
+    except Exception as e:
+        flash(f'Error exporting configuration: {str(e)}', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/import_config', methods=['POST'])
+@login_required
+def import_config():
+    global SALT_KEY, PROCESS_CHAINS, GLOBAL_VARIABLES
+
+    if not SALT_KEY:
+        flash('Please set a salt key before importing', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    if 'config_file' not in request.files:
+        flash('No file part', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    config_file = request.files['config_file']
+
+    if config_file.filename == '':
+        flash('No selected file', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    try:
+        # Read and decrypt the file
+        encrypted_data = config_file.read()
+        key = generate_key(SALT_KEY)
+        fernet = Fernet(key)
+        decrypted_data = fernet.decrypt(encrypted_data).decode('utf-8')
+
+        # Parse the JSON
+        config = json.loads(decrypted_data)
+
+        # Update the application state
+        PROCESS_CHAINS = config.get('chains', {})
+        GLOBAL_VARIABLES = config.get('global_variables', {})
+
+        flash('Configuration imported successfully', 'success')
+    except Exception as e:
+        flash(f'Error importing configuration: {str(e)}', 'danger')
+
+    return redirect(url_for('main.dashboard'))

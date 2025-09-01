@@ -65,7 +65,7 @@
             display: block;
             margin-bottom: 5px;
         }
-        input[type="text"] {
+        input[type="text"], input[type="password"], input[type="file"] {
             width: 100%;
             padding: 8px;
             border: 1px solid #ddd;
@@ -85,6 +85,20 @@
         }
         .variable-name {
             font-weight: bold;
+        }
+        .config-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .import-form {
+            margin-top: 15px;
+        }
+        code {
+            background: #eef;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-family: monospace;
         }
     </style>
 </head>
@@ -115,6 +129,40 @@
                     </div>
                     <button class="btn" type="submit">Create Chain</button>
                 </form>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>Configuration Management</h3>
+            <div class="card">
+                <h4>Salt Key Management</h4>
+                <p>Set a salt key to encrypt/decrypt configuration data for import/export.</p>
+
+                <form method="post" action="{{ url_for('main.set_salt_key') }}">
+                    <div class="form-group">
+                        <label for="salt_key">Salt Key:</label>
+                        <input type="password" id="salt_key" name="salt_key" required placeholder="Enter a secure key for encryption">
+                    </div>
+                    <button class="btn" type="submit">Set Salt Key</button>
+                </form>
+
+                <div class="config-actions">
+                    <div class="import-form">
+                        <a href="{{ url_for('main.export_config') }}" class="btn" style="background:#28a745;">Export Configuration</a>
+                    </div>
+
+                    <form method="post" action="{{ url_for('main.import_config') }}" enctype="multipart/form-data" class="import-form">
+                        <div class="form-group">
+                            <label for="config_file">Import Configuration:</label>
+                            <input type="file" id="config_file" name="config_file" required>
+                        </div>
+                        <button class="btn" type="submit" style="background:#6c757d;">Import Configuration</button>
+                    </form>
+                </div>
+
+                <div style="margin-top: 15px;">
+                    <p><strong>Note:</strong> You must use the same salt key for export and import.</p>
+                </div>
             </div>
         </div>
 

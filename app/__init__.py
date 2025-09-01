@@ -25,6 +25,9 @@ PROCESS_CHAINS = {}
 # Store for global variables
 GLOBAL_VARIABLES = {}
 
+# Salt key for configuration export/import
+SALT_KEY = None
+
 class User(UserMixin):
     def __init__(self, id):
         self.id = id

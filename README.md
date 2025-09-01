@@ -67,6 +67,7 @@ The app will be available at [http://localhost:5001](http://localhost:5001).
 - User authentication with Flask-Login (mock user store)
 - Custom process chain creation and execution
 - Global and chain-specific variables
+- Configuration export/import using encryption
 - Health and metrics endpoints for system monitoring
 
 ### Process Chains
@@ -100,6 +101,21 @@ You can reference variables in your process steps using the `${variable_name}` s
 - During execution, the variables will be replaced with their actual values
 - Chain variables take precedence over global variables with the same name
 
+### Configuration Export/Import
+
+The application provides a way to export and import your entire configuration:
+
+- **Salt Key**: Set a secure salt key to encrypt/decrypt configuration data
+- **Export**: Download an encrypted file containing all chains and variables
+- **Import**: Upload a previously exported configuration file
+- **Security**: Configuration files are encrypted/decrypted using the salt key
+
+This feature allows you to:
+- Back up your configuration
+- Transfer configurations between environments
+- Share process chains with others (who have the salt key)
+- Restore previous states
+
 #### Workflow:
 
 1. Create a new chain with a name
@@ -111,6 +127,7 @@ You can reference variables in your process steps using the `${variable_name}` s
 7. Execute individual steps or the entire chain
 8. Monitor process status
 9. Restart steps as needed
+10. Export configuration for backup or sharing
 
 ## Default Credentials
 
