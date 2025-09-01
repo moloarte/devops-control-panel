@@ -82,6 +82,56 @@ def add_step(chain_id):
     flash(f'Step "{step_name}" added to the chain', 'success')
     return redirect(url_for('main.view_chain', chain_id=chain_id))
 
+@main_bp.route('/insert_step/<chain_id>', methods=['POST'])
+@login_required
+def insert_step(chain_id):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    step_name = request.form.get('step_name')
+    step_description = request.form.get('step_description')
+    position = request.form.get('position')  # 'before' or 'after'
+    reference_index = request.form.get('reference_index')
+
+    if not step_name:
+        flash('Step name is required', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    if not position or not reference_index:
+        flash('Position and reference step are required', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    try:
+        reference_index = int(reference_index)
+        processes = PROCESS_CHAINS[chain_id]['processes']
+
+        if reference_index < 0 or reference_index >= len(processes):
+            flash('Invalid reference step', 'danger')
+            return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+        # Create a new custom process step
+        new_step = {
+            'id': f'step_{uuid.uuid4()}',
+            'name': step_name,
+            'description': step_description or 'No description provided',
+            'status': 'pending',
+            'last_run': None
+        }
+
+        # Insert at the appropriate position
+        if position == 'before':
+            PROCESS_CHAINS[chain_id]['processes'].insert(reference_index, new_step)
+            flash(f'Step "{step_name}" inserted before step {reference_index + 1}', 'success')
+        else:  # 'after'
+            PROCESS_CHAINS[chain_id]['processes'].insert(reference_index + 1, new_step)
+            flash(f'Step "{step_name}" inserted after step {reference_index + 1}', 'success')
+
+    except Exception as e:
+        flash(f'Error inserting step: {str(e)}', 'danger')
+
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
+
 def substitute_variables(text, chain_id):
     """Replace variable references ${var_name} with their values"""
     if not text:

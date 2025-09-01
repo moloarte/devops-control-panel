@@ -74,6 +74,7 @@ The app will be available at [http://localhost:5001](http://localhost:5001).
 The application allows you to:
 - Create named process chains
 - Add custom process steps to each chain
+- Insert new steps before or after existing ones
 - Visualize process chains and their execution order
 - Track process status (pending, running, completed)
 - Execute individual steps or entire chains
@@ -103,12 +104,13 @@ You can reference variables in your process steps using the `${variable_name}` s
 
 1. Create a new chain with a name
 2. Add custom process steps with names and descriptions
-3. Define chain-specific variables as needed
-4. Reference global variables when necessary
-5. View the chain with all its steps and variables
-6. Execute individual steps or the entire chain
-7. Monitor process status
-8. Restart steps as needed
+3. Insert additional steps before or after existing ones as needed
+4. Define chain-specific variables as needed
+5. Reference global variables when necessary
+6. View the chain with all its steps and variables
+7. Execute individual steps or the entire chain
+8. Monitor process status
+9. Restart steps as needed
 
 ## Default Credentials
 
