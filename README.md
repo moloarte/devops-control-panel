@@ -11,7 +11,8 @@ restoreUI/
 │   ├── __init__.py
 │   ├── templates/
 │   │   ├── login.html
-│   │   └── dashboard.html
+│   │   ├── dashboard.html
+│   │   └── view_chain.html
 │   ├── main/
 │   │   ├── __init__.py
 │   │   └── routes.py
@@ -59,6 +60,34 @@ python run.py
 
 The app will be available at [http://localhost:5001](http://localhost:5001).
 
+## Features
+
+- Modular structure with Blueprints for authentication, main, and system routes
+- Application factory pattern for scalability
+- User authentication with Flask-Login (mock user store)
+- Custom process chain creation and execution
+- Health and metrics endpoints for system monitoring
+
+### Process Chains
+
+The application allows you to:
+- Create named process chains
+- Add custom process steps to each chain
+- Visualize process chains and their execution order
+- Execute entire chains with the defined steps
+
+#### Workflow:
+
+1. Create a new chain with a name
+2. Add custom process steps with names and descriptions
+3. View the chain with all its steps
+4. Execute the chain when ready
+
+## Default Credentials
+
+- **Username:** admin
+- **Password:** password
+
 ## Troubleshooting
 
 ### Blank `/login` page
@@ -69,19 +98,6 @@ If you see a blank page at `/login`, check the following:
 - The `templates` directory should be inside the `app` directory.
 - Restart the Flask server after adding or editing templates.
 
-## Features
-
-- Modular structure with Blueprints for authentication, main, and system routes.
-- Application factory pattern for scalability.
-- User authentication with Flask-Login (mock user store).
-- Health and metrics endpoints for system monitoring.
-
-## Default Credentials
-
-- **Username:** admin
-- **Password:** password
-
 ## License
 
 MIT License
-

@@ -11,6 +11,17 @@ USERS = {
     'admin': {'id': 'admin', 'password': 'password'}
 }
 
+# Mock process store
+PROCESSES = {
+    'process1': {'id': 'process1', 'name': 'Data Extraction', 'description': 'Extract data from source'},
+    'process2': {'id': 'process2', 'name': 'Data Transformation', 'description': 'Transform data format'},
+    'process3': {'id': 'process3', 'name': 'Data Loading', 'description': 'Load data to destination'},
+    'process4': {'id': 'process4', 'name': 'Data Validation', 'description': 'Validate data integrity'}
+}
+
+# Store for process chains
+PROCESS_CHAINS = {}
+
 class User(UserMixin):
     def __init__(self, id):
         self.id = id

@@ -5,20 +5,21 @@
     <title>Dashboard - restoreUI</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <style>
-        body { font-family: Arial, sans-serif; background: #f7f7f7; }
+        body { font-family: Arial, sans-serif; background: #f7f7f7; margin: 0; padding: 0; }
         .dashboard-container {
-            width: 600px;
-            margin: 60px auto;
+            width: 800px;
+            margin: 40px auto;
             padding: 30px 25px;
             background: #fff;
             border-radius: 8px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.1);
         }
-        h2 { text-align: center; margin-bottom: 24px; }
+        h2, h3 { margin-bottom: 20px; }
         .user-info { text-align: right; margin-bottom: 20px; }
         .btn {
             padding: 10px 18px; background: #007bff; color: #fff;
             border: none; border-radius: 4px; font-size: 16px; cursor: pointer;
+            text-decoration: none; display: inline-block;
         }
         .btn:hover { background: #0056b3; }
         .flash-message {
@@ -30,6 +31,45 @@
             margin-bottom: 16px;
             text-align: center;
         }
+        .flash-message.danger {
+            color: #721c24;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .chain-list {
+            margin-top: 30px;
+        }
+        .chain-item {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .section {
+            margin-bottom: 30px;
+        }
     </style>
 </head>
 <body>
@@ -38,19 +78,48 @@
             Logged in as: <strong>{{ user.id }}</strong>
             <a href="{{ url_for('auth.logout') }}" class="btn" style="background:#dc3545;margin-left:10px;">Logout</a>
         </div>
+
         <h2>Dashboard</h2>
+
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, message in messages %}
-              <div class="flash-message">{{ message }}</div>
+              <div class="flash-message {% if category %}{{ category }}{% endif %}">{{ message }}</div>
             {% endfor %}
           {% endif %}
         {% endwith %}
-        <form method="post" action="{{ url_for('main.launch_process') }}">
-            <button class="btn" type="submit">Launch Process</button>
-        </form>
+
+        <div class="section">
+            <h3>Create Process Chain</h3>
+            <div class="card">
+                <form method="post" action="{{ url_for('main.create_chain') }}">
+                    <div class="form-group">
+                        <label for="chain_name">Chain Name:</label>
+                        <input type="text" id="chain_name" name="chain_name" required>
+                    </div>
+                    <button class="btn" type="submit">Create Chain</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="section chain-list">
+            <h3>Your Process Chains</h3>
+            {% if chains %}
+                {% for cid, chain in chains.items() %}
+                    <div class="chain-item">
+                        <div>
+                            <h4>{{ chain.name }}</h4>
+                            <p>Contains {{ chain.processes|length }} processes</p>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('main.view_chain', chain_id=chain.id) }}" class="btn" style="background:#28a745;">View & Edit</a>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No process chains created yet.</p>
+            {% endif %}
+        </div>
     </div>
 </body>
 </html>
-
-
