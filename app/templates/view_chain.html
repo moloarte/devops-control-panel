@@ -20,16 +20,21 @@
             padding: 10px 18px; background: #007bff; color: #fff;
             border: none; border-radius: 4px; font-size: 16px; cursor: pointer;
             text-decoration: none; display: inline-block;
+            margin-right: 5px;
         }
         .btn:hover { background: #0056b3; }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 14px;
+        }
         .process-step {
             display: flex;
-            flex-direction: column;
             border: 1px solid #ddd;
             border-radius: 4px;
             padding: 15px;
             margin-bottom: 15px;
             position: relative;
+            justify-content: space-between;
         }
         .process-step:not(:last-child)::after {
             content: "↓";
@@ -41,7 +46,12 @@
             color: #007bff;
         }
         .process-info {
-            margin-top: 10px;
+            flex-grow: 1;
+        }
+        .process-controls {
+            display: flex;
+            align-items: center;
+            margin-left: 15px;
         }
         .chain-info {
             margin-bottom: 30px;
@@ -85,6 +95,33 @@
             background: #f8d7da;
             border: 1px solid #f5c6cb;
         }
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            margin-top: 5px;
+        }
+        .status-pending {
+            background-color: #6c757d;
+        }
+        .status-running {
+            background-color: #ffc107;
+            color: #212529;
+        }
+        .status-completed {
+            background-color: #28a745;
+        }
+        .status-failed {
+            background-color: #dc3545;
+        }
+        .last-run {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
@@ -106,7 +143,7 @@
             <p>Created by: {{ chain.created_by }}</p>
             {% if chain.processes %}
                 <form method="post" action="{{ url_for('main.execute_chain', chain_id=chain.id) }}" style="margin-top:10px;">
-                    <button type="submit" class="btn">Execute Chain</button>
+                    <button type="submit" class="btn">Execute Full Chain</button>
                 </form>
             {% endif %}
         </div>
@@ -115,9 +152,21 @@
 
         {% for process in chain.processes %}
             <div class="process-step">
-                <h4>Step {{ loop.index }}: {{ process.name }}</h4>
                 <div class="process-info">
+                    <h4>Step {{ loop.index }}: {{ process.name }}</h4>
                     <p>{{ process.description }}</p>
+                    <div class="status-badge status-{{ process.status }}">{{ process.status|upper }}</div>
+                    {% if process.last_run %}
+                        <div class="last-run">Last run: {{ process.last_run }}</div>
+                    {% endif %}
+                </div>
+                <div class="process-controls">
+                    <form method="post" action="{{ url_for('main.execute_step', chain_id=chain.id, step_index=loop.index0) }}">
+                        <button type="submit" class="btn btn-sm" title="Execute this step">▶</button>
+                    </form>
+                    <form method="post" action="{{ url_for('main.restart_step', chain_id=chain.id, step_index=loop.index0) }}">
+                        <button type="submit" class="btn btn-sm" title="Reset this step" style="background-color: #dc3545;">↺</button>
+                    </form>
                 </div>
             </div>
         {% endfor %}

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash, jsonify
 from flask_login import login_required, current_user
-import uuid
+import uuid, time
 from app import PROCESSES, PROCESS_CHAINS
 
 main_bp = Blueprint('main', __name__)
@@ -68,7 +68,9 @@ def add_step(chain_id):
     new_step = {
         'id': f'step_{uuid.uuid4()}',
         'name': step_name,
-        'description': step_description or 'No description provided'
+        'description': step_description or 'No description provided',
+        'status': 'pending',  # Add initial status
+        'last_run': None
     }
 
     # Add to the chain's processes list
@@ -77,13 +79,75 @@ def add_step(chain_id):
     flash(f'Step "{step_name}" added to the chain', 'success')
     return redirect(url_for('main.view_chain', chain_id=chain_id))
 
+@main_bp.route('/execute_step/<chain_id>/<step_index>', methods=['POST'])
+@login_required
+def execute_step(chain_id, step_index):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    try:
+        step_index = int(step_index)
+        processes = PROCESS_CHAINS[chain_id]['processes']
+
+        if step_index < 0 or step_index >= len(processes):
+            flash('Invalid process step', 'danger')
+            return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+        # Simulate execution
+        processes[step_index]['status'] = 'running'
+        time.sleep(1)  # Simulate work
+        processes[step_index]['status'] = 'completed'
+        processes[step_index]['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+        flash(f'Process step "{processes[step_index]["name"]}" executed successfully', 'success')
+    except Exception as e:
+        flash(f'Error executing process: {str(e)}', 'danger')
+
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+@main_bp.route('/restart_step/<chain_id>/<step_index>', methods=['POST'])
+@login_required
+def restart_step(chain_id, step_index):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    try:
+        step_index = int(step_index)
+        processes = PROCESS_CHAINS[chain_id]['processes']
+
+        if step_index < 0 or step_index >= len(processes):
+            flash('Invalid process step', 'danger')
+            return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+        # Reset the step to pending status
+        processes[step_index]['status'] = 'pending'
+
+        flash(f'Process step "{processes[step_index]["name"]}" reset to pending', 'success')
+    except Exception as e:
+        flash(f'Error restarting process: {str(e)}', 'danger')
+
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
+
 @main_bp.route('/execute_chain/<chain_id>', methods=['POST'])
 @login_required
 def execute_chain(chain_id):
     if chain_id in PROCESS_CHAINS:
         chain = PROCESS_CHAINS[chain_id]
-        flash(f'Executing process chain: {chain["name"]}', 'success')
-        # Here you would implement the actual execution logic
+
+        if not chain['processes']:
+            flash('Cannot execute empty chain', 'danger')
+            return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+        # Execute each process in the chain
+        for i, process in enumerate(chain['processes']):
+            process['status'] = 'running'
+            time.sleep(0.5)  # Simulate work
+            process['status'] = 'completed'
+            process['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
+
+        flash(f'Chain "{chain["name"]}" executed successfully', 'success')
         return redirect(url_for('main.view_chain', chain_id=chain_id))
 
     flash('Process chain not found', 'danger')

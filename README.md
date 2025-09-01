@@ -74,14 +74,18 @@ The application allows you to:
 - Create named process chains
 - Add custom process steps to each chain
 - Visualize process chains and their execution order
-- Execute entire chains with the defined steps
+- Track process status (pending, running, completed)
+- Execute individual steps or entire chains
+- Restart/reset individual process steps
 
 #### Workflow:
 
 1. Create a new chain with a name
 2. Add custom process steps with names and descriptions
 3. View the chain with all its steps
-4. Execute the chain when ready
+4. Execute individual steps or the entire chain
+5. Monitor process status
+6. Restart steps as needed
 
 ## Default Credentials
 
