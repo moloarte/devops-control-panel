@@ -127,7 +127,7 @@
                             <div>
                                 <div class="variable-name">{{ var_name }}</div>
                                 <div>Value: {{ var_value }}</div>
-                                <div><small>Reference as: <code>${{ '${' }}{{ var_name }}}</code></small></div>
+                                <div><small>Reference as: <code>{{ '${' }}{{ var_name }}}</code></small></div>
                             </div>
                             <form method="post" action="{{ url_for('main.delete_global_variable', var_name=var_name) }}">
                                 <button type="submit" class="btn btn-sm" style="background-color: #dc3545;">Delete</button>
