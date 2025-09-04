@@ -633,6 +633,13 @@
                                 Delete Step
                             </button>
                         </div>
+
+                        <!-- View Output Control -->
+                        <div class="control-row">
+                            <button type="button" onclick="openOutputModal('{{ chain.id }}', {{ loop.index0 }})" class="btn btn-sm btn-info">
+                                View Output
+                            </button>
+                        </div>
                     </div>
                 </div>
                 {% endfor %}

@@ -49,11 +49,15 @@ def create_chain():
 @main_bp.route('/view_chain/<chain_id>')
 @login_required
 def view_chain(chain_id):
+    show_output = request.args.get('show_output')
+    step_index = request.args.get('step_index')
     if chain_id in PROCESS_CHAINS:
         return render_template('view_chain.html',
                               user=current_user,
                               chain=PROCESS_CHAINS[chain_id],
-                              global_vars=GLOBAL_VARIABLES)
+                              global_vars=GLOBAL_VARIABLES,
+                              show_output=show_output,
+                              step_index=step_index)
 
     flash('Process chain not found', 'danger')
     return redirect(url_for('main.dashboard'))
@@ -160,6 +164,7 @@ def substitute_variables(text, chain_id):
 
     return var_pattern.sub(replace_var, text)
 
+
 @main_bp.route('/execute_step/<chain_id>/<step_index>', methods=['POST'])
 @login_required
 def execute_step(chain_id, step_index):
@@ -175,28 +180,29 @@ def execute_step(chain_id, step_index):
             flash('Invalid process step', 'danger')
             return redirect(url_for('main.view_chain', chain_id=chain_id))
 
-        # Get the process step and prepare for execution
+        # Get the process step
         process = processes[step_index]
-        process['status'] = 'running'
 
-        # Substitute variables in process description (for demonstration)
-        execution_description = substitute_variables(process['description'], chain_id)
+        # Use the step executor to run the step and capture output
+        result = step_executor.execute_step_function(process, chain_id, step_index, substitute_variables)
 
-        # Log the execution with substituted variables
-        print(f"Executing: {process['name']} - {execution_description}")
+        if result['success']:
+            flash(f'Process step "{process["name"]}" executed successfully', 'success')
+        else:
+            flash(f'Error executing process step "{process["name"]}": {result.get("error", "Unknown error")}', 'danger')
 
-        # Simulate work
-        time.sleep(1)
-
-        # Update status
-        process['status'] = 'completed'
-        process['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
-
-        flash(f'Process step "{process["name"]}" executed successfully', 'success')
     except Exception as e:
-        flash(f'Error executing process: {str(e)}', 'danger')
+        error_msg = f'Error executing process: {str(e)}'
+        flash(error_msg, 'danger')
 
-    return redirect(url_for('main.view_chain', chain_id=chain_id))
+        # Store error in output if possible
+        if 'process' in locals():
+            process['status'] = 'failed'
+            process['output'] = [f"ERROR: {str(e)}"]
+
+    # Redirect to output view for the step
+    return redirect(url_for('main.view_output', chain_id=chain_id, step_index=step_index))
+
 
 @main_bp.route('/restart_step/<chain_id>/<step_index>', methods=['POST'])
 @login_required
@@ -514,6 +520,51 @@ def execute_chain_with_dependencies(chain_id):
         flash(f'Error executing chain with dependencies: {str(e)}', 'danger')
 
     return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+
+@main_bp.route('/view_step_output/<chain_id>/<int:step_index>')
+@login_required
+def view_step_output(chain_id, step_index):
+    """Return step output as JSON for modal display."""
+    if chain_id not in PROCESS_CHAINS:
+        return jsonify({'error': 'Process chain not found'}), 404
+    chain = PROCESS_CHAINS[chain_id]
+    if step_index < 0 or step_index >= len(chain['processes']):
+        return jsonify({'error': 'Invalid step index'}), 404
+    process = chain['processes'][step_index]
+    output = process.get('output', [])
+    return jsonify({
+        'step_name': process['name'],
+        'output': output,
+        'status': process.get('status', 'pending')
+    })
+
+@main_bp.route('/view_output/<chain_id>/<int:step_index>')
+@login_required
+def view_output(chain_id, step_index):
+    """View the output of an executed step"""
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    chain = PROCESS_CHAINS[chain_id]
+
+    if step_index < 0 or step_index >= len(chain['processes']):
+        flash('Invalid step index', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    process = chain['processes'][step_index]
+
+    # Get output from the step
+    output = process.get('output', [])
+    if isinstance(output, str):
+        output = output.splitlines()
+
+    return render_template('view_output.html',
+                          chain_id=chain_id,
+                          step_index=step_index,
+                          process=process,
+                          output=output)
 
 @main_bp.route('/set_step_dependencies/<chain_id>/<step_index>', methods=['POST'])
 @login_required
