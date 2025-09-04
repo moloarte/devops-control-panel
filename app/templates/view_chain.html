@@ -315,6 +315,14 @@
             color: #888;
             font-style: italic;
         }
+
+        .edit-step-form {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 10px;
+            background: #f9f9f9;
+        }
     </style>
     <script>
         function showTab(tabId) {
@@ -458,6 +466,14 @@
                 document.body.appendChild(form);
                 form.submit();
             }
+        }
+
+        function showEditStepForm(idx) {
+            document.getElementById('edit-step-form-' + idx).style.display = 'block';
+        }
+
+        function hideEditStepForm(idx) {
+            document.getElementById('edit-step-form-' + idx).style.display = 'none';
         }
 
         // Close modal when clicking outside the content
@@ -639,6 +655,25 @@
                             <button type="button" onclick="openOutputModal('{{ chain.id }}', {{ loop.index0 }})" class="btn btn-sm btn-info">
                                 View Output
                             </button>
+                        </div>
+
+                        <!-- Edit Step Control -->
+                        <div class="control-row">
+                            <button type="button" onclick="showEditStepForm({{ loop.index0 }})" class="btn btn-sm btn-warning">Edit</button>
+                        </div>
+                        <div id="edit-step-form-{{ loop.index0 }}" class="edit-step-form" style="display:none; margin-top:10px;">
+                            <form action="{{ url_for('main.edit_step', chain_id=chain.id, step_index=loop.index0) }}" method="post">
+                                <div class="form-group">
+                                    <label for="edit-step-name-{{ loop.index0 }}">Step Name:</label>
+                                    <input type="text" id="edit-step-name-{{ loop.index0 }}" name="step_name" value="{{ process.name }}" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-step-desc-{{ loop.index0 }}">Step Description:</label>
+                                    <textarea id="edit-step-desc-{{ loop.index0 }}" name="step_description" required>{{ process.description }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-sm">Save</button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="hideEditStepForm({{ loop.index0 }})">Cancel</button>
+                            </form>
                         </div>
                     </div>
                 </div>

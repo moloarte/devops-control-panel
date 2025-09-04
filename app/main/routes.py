@@ -721,3 +721,29 @@ def execute_chain_smart(chain_id):
         flash(f'Error executing chain: {str(e)}', 'danger')
 
     return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+@main_bp.route('/edit_step/<chain_id>/<int:step_index>', methods=['POST'])
+@login_required
+def edit_step(chain_id, step_index):
+    if chain_id not in PROCESS_CHAINS:
+        flash('Process chain not found', 'danger')
+        return redirect(url_for('main.dashboard'))
+
+    processes = PROCESS_CHAINS[chain_id]['processes']
+    if step_index < 0 or step_index >= len(processes):
+        flash('Invalid step index', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    step_name = request.form.get('step_name')
+    step_description = request.form.get('step_description')
+
+    if not step_name:
+        flash('Step name is required', 'danger')
+        return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    # Update the step
+    processes[step_index]['name'] = step_name
+    processes[step_index]['description'] = step_description
+
+    flash(f'Step updated successfully!', 'success')
+    return redirect(url_for('main.view_chain', chain_id=chain_id))
