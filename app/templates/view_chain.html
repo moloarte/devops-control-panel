@@ -671,6 +671,17 @@
                                     <label for="edit-step-desc-{{ loop.index0 }}">Step Description:</label>
                                     <textarea id="edit-step-desc-{{ loop.index0 }}" name="step_description" required>{{ process.description }}</textarea>
                                 </div>
+                                <div class="form-group">
+                                    <label for="edit-step-code-type-{{ loop.index0 }}">Code Type:</label>
+                                    <select id="edit-step-code-type-{{ loop.index0 }}" name="code_type" required>
+                                        <option value="python" {% if process.code_type == 'python' %}selected{% endif %}>Python</option>
+                                        <option value="bash" {% if process.code_type == 'bash' %}selected{% endif %}>Bash</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="edit-step-code-{{ loop.index0 }}">Step Code:</label>
+                                    <textarea id="edit-step-code-{{ loop.index0 }}" name="code">{{ process.code }}</textarea>
+                                </div>
                                 <button type="submit" class="btn btn-success btn-sm">Save</button>
                                 <button type="button" class="btn btn-secondary btn-sm" onclick="hideEditStepForm({{ loop.index0 }})">Cancel</button>
                             </form>
@@ -693,6 +704,17 @@
                     <div class="form-group">
                         <label for="step_description">Step Description:</label>
                         <textarea id="step_description" name="step_description" placeholder="Describe what this step does..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="step_code_type">Code Type:</label>
+                        <select id="step_code_type" name="code_type" required>
+                            <option value="python">Python</option>
+                            <option value="bash">Bash</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="step_code">Step Code:</label>
+                        <textarea id="step_code" name="code" placeholder="Enter code to execute..."></textarea>
                     </div>
                     <button type="submit" class="btn">Add Step</button>
                 </form>

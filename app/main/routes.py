@@ -740,6 +740,8 @@ def edit_step(chain_id, step_index):
     if not step_name:
         flash('Step name is required', 'danger')
         return redirect(url_for('main.view_chain', chain_id=chain_id))
+    code = request.form.get('code')
+    code_type = request.form.get('code_type')
 
     # Update the step
     processes[step_index]['name'] = step_name
@@ -747,3 +749,6 @@ def edit_step(chain_id, step_index):
 
     flash(f'Step updated successfully!', 'success')
     return redirect(url_for('main.view_chain', chain_id=chain_id))
+
+    processes[step_index]['code'] = code or ''
+    processes[step_index]['code_type'] = code_type or 'python'

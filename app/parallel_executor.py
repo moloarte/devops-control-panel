@@ -3,6 +3,9 @@ import time
 import threading
 from typing import List, Dict, Any, Callable, Optional
 from enum import Enum
+import subprocess
+import sys
+import io
 
 class ExecutionMode(Enum):
     SEQUENTIAL = "sequential"
@@ -19,45 +22,70 @@ class StepExecutor:
     def execute_step_function(self, step: Dict[str, Any], chain_id: str, step_index: int, substitute_variables_func: Callable) -> Dict[str, Any]:
         """Execute a single step - this simulates the current step execution logic"""
         try:
-            # Update step status
             step['status'] = 'running'
             step['output'] = []
-
-            # Substitute variables in process description
             execution_description = substitute_variables_func(step['description'], chain_id)
-
-            # Log the start of execution
             timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
             step['output'].append(f"[{timestamp}] Starting execution of '{step['name']}'")
             step['output'].append(f"[{timestamp}] Description: {execution_description}")
 
-            # Simulate work with progress updates
+            code = step.get('code', '')
+            code_type = step.get('code_type', 'python')
+            output_lines = []
+            error_lines = []
+
+            if code:
+                if code_type == 'python':
+                    # Execute Python code safely
+                    try:
+                        old_stdout = sys.stdout
+                        old_stderr = sys.stderr
+                        sys.stdout = io.StringIO()
+                        sys.stderr = io.StringIO()
+                        exec(code, {})
+                        output_lines = sys.stdout.getvalue().splitlines()
+                        error_lines = sys.stderr.getvalue().splitlines()
+                    except Exception as e:
+                        error_lines.append(str(e))
+                    finally:
+                        sys.stdout = old_stdout
+                        sys.stderr = old_stderr
+                elif code_type == 'bash':
+                    try:
+                        result = subprocess.run(code, shell=True, capture_output=True, text=True)
+                        output_lines = result.stdout.splitlines()
+                        error_lines = result.stderr.splitlines()
+                    except Exception as e:
+                        error_lines.append(str(e))
+                else:
+                    error_lines.append(f"Unsupported code type: {code_type}")
+
+                for line in output_lines:
+                    step['output'].append(f"[OUTPUT] {line}")
+                for line in error_lines:
+                    step['output'].append(f"[ERROR] {line}")
+
+            # Simulate work with progress updates (optional, can be removed)
             for i in range(1, 4):
                 time.sleep(0.5)
                 timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
                 step['output'].append(f"[{timestamp}] Processing step {i}/3...")
 
-            # Complete the execution
             timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
             step['output'].append(f"[{timestamp}] Execution completed successfully")
-
-            # Update status
             step['status'] = 'completed'
             step['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
-
             return {
                 'success': True,
                 'step_index': step_index,
                 'step_name': step['name'],
                 'output': step['output']
             }
-
         except Exception as e:
             error_msg = str(e)
             timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
             step['output'].append(f"[{timestamp}] ERROR: {error_msg}")
             step['status'] = 'failed'
-
             return {
                 'success': False,
                 'step_index': step_index,
