@@ -78,6 +78,7 @@ The application allows you to:
 - Insert new steps before or after existing ones
 - Visualize process chains and their execution order
 - Track process status (pending, running, completed)
+- View execution output and logs for each step
 - Execute individual steps or entire chains
 - Restart/reset individual process steps
 

@@ -195,11 +195,81 @@
             padding: 15px;
             margin-bottom: 20px;
         }
-        code {
-            background: #eef;
-            padding: 2px 4px;
+
+        /* Output Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            width: 70%;
+            max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            margin: 0;
+        }
+
+        .close-button {
+            font-size: 1.8rem;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+        }
+
+        .output-container {
+            background-color: #2d2d2d;
+            color: #f0f0f0;
+            padding: 15px;
             border-radius: 4px;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 15px;
             font-family: monospace;
+            white-space: pre-wrap;
+        }
+
+        .output-line {
+            line-height: 1.5;
+            margin-bottom: 3px;
+        }
+
+        .empty-output {
+            color: #888;
+            font-style: italic;
+        }
+
+        .refresh-button {
+            margin-left: auto;
+            background-color: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
         }
     </style>
     <script>
@@ -236,6 +306,73 @@
                 // Set the hidden input value
                 document.getElementById(`reference-index-${position}-${index}`).value = index;
             }
+        }
+
+        // Modal functions
+        function openOutputModal(chainId, stepIndex) {
+            document.getElementById('output-modal').style.display = 'block';
+            loadStepOutput(chainId, stepIndex);
+        }
+
+        function closeOutputModal() {
+            document.getElementById('output-modal').style.display = 'none';
+        }
+
+        function loadStepOutput(chainId, stepIndex) {
+            const outputContainer = document.getElementById('output-content');
+            const outputTitle = document.getElementById('output-title');
+
+            outputContainer.innerHTML = '<div class="output-line">Loading output...</div>';
+
+            fetch(`/view_step_output/${chainId}/${stepIndex}`)
+                .then(response => response.json())
+                .then(data => {
+                    outputTitle.textContent = `Output: ${data.step_name}`;
+
+                    if (data.output && data.output.length > 0) {
+                        outputContainer.innerHTML = '';
+                        data.output.forEach(line => {
+                            const lineElement = document.createElement('div');
+                            lineElement.className = 'output-line';
+                            lineElement.textContent = line;
+                            outputContainer.appendChild(lineElement);
+                        });
+
+                        // Scroll to the bottom of the output
+                        outputContainer.scrollTop = outputContainer.scrollHeight;
+                    } else {
+                        outputContainer.innerHTML = '<div class="empty-output">No output available</div>';
+                    }
+                })
+                .catch(error => {
+                    outputContainer.innerHTML = `<div class="output-line" style="color: #ff6b6b;">Error loading output: ${error.message}</div>`;
+                });
+        }
+
+        // Close modal when clicking outside the content
+        window.onclick = function(event) {
+            const modal = document.getElementById('output-modal');
+            if (event.target === modal) {
+                closeOutputModal();
+            }
+        }
+
+        // Set up refresh button functionality
+        document.getElementById('refresh-output').addEventListener('click', function() {
+            // Extract chain ID and step index from the current URL or data attribute
+            const modal = document.getElementById('output-modal');
+            if (modal.dataset.chainId && modal.dataset.stepIndex) {
+                loadStepOutput(modal.dataset.chainId, modal.dataset.stepIndex);
+            }
+        });
+
+        // Update the openOutputModal function to store the IDs
+        function openOutputModal(chainId, stepIndex) {
+            const modal = document.getElementById('output-modal');
+            modal.dataset.chainId = chainId;
+            modal.dataset.stepIndex = stepIndex;
+            modal.style.display = 'block';
+            loadStepOutput(chainId, stepIndex);
         }
 
         // Initialize to show the first tab when page loads
@@ -312,6 +449,12 @@
                         {% endif %}
                     </div>
                     <div class="process-controls">
+                        <button type="button" class="btn btn-sm"
+                                style="background-color: #17a2b8;"
+                                title="View Output"
+                                onclick="openOutputModal('{{ chain.id }}', '{{ loop.index0 }}')">
+                            📋
+                        </button>
                         <form method="post" action="{{ url_for('main.execute_step', chain_id=chain.id, step_index=loop.index0) }}">
                             <button type="submit" class="btn btn-sm" title="Execute this step">▶</button>
                         </form>
@@ -433,6 +576,22 @@
             {% else %}
                 <p>No global variables defined yet. Add them from the Dashboard.</p>
             {% endif %}
+        </div>
+    </div>
+
+    <!-- Output Modal -->
+    <div id="output-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="output-title" class="modal-title">Output</h3>
+                <div>
+                    <button id="refresh-output" class="refresh-button" title="Refresh Output">↻ Refresh</button>
+                    <button class="close-button" onclick="closeOutputModal()">&times;</button>
+                </div>
+            </div>
+            <div id="output-content" class="output-container">
+                <div class="empty-output">No output available</div>
+            </div>
         </div>
     </div>
 </body>

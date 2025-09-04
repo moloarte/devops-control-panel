@@ -77,7 +77,8 @@ def add_step(chain_id):
         'name': step_name,
         'description': step_description or 'No description provided',
         'status': 'pending',  # Add initial status
-        'last_run': None
+        'last_run': None,
+        'output': []  # Add output array to store execution logs
     }
 
     # Add to the chain's processes list
@@ -120,7 +121,8 @@ def insert_step(chain_id):
             'name': step_name,
             'description': step_description or 'No description provided',
             'status': 'pending',
-            'last_run': None
+            'last_run': None,
+            'output': []  # Add output array for execution logs
         }
 
         # Insert at the appropriate position
@@ -178,14 +180,26 @@ def execute_step(chain_id, step_index):
         process = processes[step_index]
         process['status'] = 'running'
 
-        # Substitute variables in process description (for demonstration)
+        # Clear previous output
+        process['output'] = []
+
+        # Substitute variables in process description
         execution_description = substitute_variables(process['description'], chain_id)
 
-        # Log the execution with substituted variables
-        print(f"Executing: {process['name']} - {execution_description}")
+        # Log the start of execution
+        timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        process['output'].append(f"[{timestamp}] Starting execution of '{process['name']}'")
+        process['output'].append(f"[{timestamp}] Description: {execution_description}")
 
-        # Simulate work
-        time.sleep(1)
+        # Simulate work with progress updates
+        for i in range(1, 4):
+            time.sleep(0.5)
+            timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+            process['output'].append(f"[{timestamp}] Processing step {i}/3...")
+
+        # Complete the execution
+        timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        process['output'].append(f"[{timestamp}] Execution completed successfully")
 
         # Update status
         process['status'] = 'completed'
@@ -193,7 +207,12 @@ def execute_step(chain_id, step_index):
 
         flash(f'Process step "{process["name"]}" executed successfully', 'success')
     except Exception as e:
-        flash(f'Error executing process: {str(e)}', 'danger')
+        error_msg = str(e)
+        if 'process' in locals():  # Make sure process is defined
+            timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+            process['output'].append(f"[{timestamp}] ERROR: {error_msg}")
+            process['status'] = 'failed'
+        flash(f'Error executing process: {error_msg}', 'danger')
 
     return redirect(url_for('main.view_chain', chain_id=chain_id))
 
@@ -214,6 +233,11 @@ def restart_step(chain_id, step_index):
 
         # Reset the step to pending status
         processes[step_index]['status'] = 'pending'
+        # We keep the output history but add a reset message
+        timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        if 'output' not in processes[step_index]:
+            processes[step_index]['output'] = []
+        processes[step_index]['output'].append(f"[{timestamp}] Process reset to pending state")
 
         flash(f'Process step "{processes[step_index]["name"]}" reset to pending', 'success')
     except Exception as e:
@@ -235,14 +259,26 @@ def execute_chain(chain_id):
         for i, process in enumerate(chain['processes']):
             process['status'] = 'running'
 
-            # Substitute variables in process description (for demonstration)
+            # Clear previous output
+            process['output'] = []
+
+            # Substitute variables in process description
             execution_description = substitute_variables(process['description'], chain_id)
 
-            # Log the execution with substituted variables
-            print(f"Executing chain step {i+1}: {process['name']} - {execution_description}")
+            # Log the start of execution
+            timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+            process['output'].append(f"[{timestamp}] Starting execution of chain step {i+1}: '{process['name']}'")
+            process['output'].append(f"[{timestamp}] Description: {execution_description}")
 
-            # Simulate work
-            time.sleep(0.5)
+            # Simulate work with progress updates
+            for j in range(1, 3):
+                time.sleep(0.2)
+                timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+                process['output'].append(f"[{timestamp}] Processing sub-step {j}/2...")
+
+            # Complete the execution
+            timestamp = time.strftime("%Y-%m-%d %H:%M:%S")
+            process['output'].append(f"[{timestamp}] Step completed successfully")
 
             process['status'] = 'completed'
             process['last_run'] = time.strftime("%Y-%m-%d %H:%M:%S")
@@ -252,6 +288,31 @@ def execute_chain(chain_id):
 
     flash('Process chain not found', 'danger')
     return redirect(url_for('main.dashboard'))
+
+@main_bp.route('/view_step_output/<chain_id>/<step_index>')
+@login_required
+def view_step_output(chain_id, step_index):
+    """API endpoint to fetch process step output"""
+    if chain_id not in PROCESS_CHAINS:
+        return jsonify({'error': 'Process chain not found'}), 404
+
+    try:
+        step_index = int(step_index)
+        processes = PROCESS_CHAINS[chain_id]['processes']
+
+        if step_index < 0 or step_index >= len(processes):
+            return jsonify({'error': 'Invalid step index'}), 404
+
+        process = processes[step_index]
+        output = process.get('output', [])
+
+        return jsonify({
+            'step_name': process['name'],
+            'status': process['status'],
+            'output': output
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 @main_bp.route('/add_global_variable', methods=['POST'])
 @login_required
