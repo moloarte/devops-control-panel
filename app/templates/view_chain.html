@@ -7,7 +7,7 @@
     <style>
         body { font-family: Arial, sans-serif; background: #f7f7f7; }
         .container {
-            width: 800px;
+            width: 1000px;
             margin: 40px auto;
             padding: 30px 25px;
             background: #fff;
@@ -23,104 +23,75 @@
             margin-right: 5px;
         }
         .btn:hover { background: #0056b3; }
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 14px;
-        }
-        .process-step {
-            display: flex;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 15px;
-            position: relative;
-            justify-content: space-between;
-        }
-        .process-step:not(:last-child)::after {
-            content: "↓";
-            position: absolute;
-            bottom: -25px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 20px;
-            color: #007bff;
-        }
-        .process-info {
-            flex-grow: 1;
-        }
-        .process-controls {
-            display: flex;
-            align-items: center;
-            margin-left: 15px;
-        }
-        .insert-controls {
-            display: flex;
-            margin-top: 10px;
-            justify-content: center;
-            gap: 10px;
-        }
-        .insert-btn {
-            background-color: #17a2b8;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 4px 8px;
-            cursor: pointer;
-            font-size: 12px;
-        }
-        .insert-btn:hover {
-            background-color: #138496;
-        }
-        .insert-form {
-            display: none;
-            margin: 15px 0;
-            padding: 15px;
-            border: 1px dashed #17a2b8;
-            border-radius: 4px;
-            background-color: #f8f9fa;
-        }
-        .chain-info {
+        .btn-sm { padding: 5px 10px; font-size: 14px; }
+        .btn-success { background: #28a745; }
+        .btn-warning { background: #ffc107; color: #212529; }
+        .btn-danger { background: #dc3545; }
+        .btn-info { background: #17a2b8; }
+        .btn-secondary { background: #6c757d; }
+
+        .execution-controls {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
             margin-bottom: 30px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid #ddd;
         }
-        .add-step-form {
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 15px;
-            margin-top: 30px;
-        }
-        .form-group {
+
+        .execution-mode-selector {
+            display: flex;
+            gap: 15px;
             margin-bottom: 15px;
+            flex-wrap: wrap;
         }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
+
+        .execution-mode {
+            flex: 1;
+            min-width: 200px;
         }
-        input[type="text"], textarea {
+
+        .execution-mode select {
             width: 100%;
             padding: 8px;
             border: 1px solid #ddd;
             border-radius: 4px;
         }
-        textarea {
-            min-height: 100px;
+
+        .process-step {
+            display: flex;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
         }
-        .flash-message {
-            color: #155724;
-            background: #d4edda;
-            border: 1px solid #c3e6cb;
-            padding: 8px;
-            border-radius: 4px;
-            margin-bottom: 16px;
-            text-align: center;
+
+        .step-index {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: #007bff;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
         }
-        .flash-message.danger {
-            color: #721c24;
-            background: #f8d7da;
-            border: 1px solid #f5c6cb;
+
+        .process-info {
+            flex-grow: 1;
+            margin-right: 20px;
         }
+
+        .process-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 300px;
+        }
+
         .status-badge {
             display: inline-block;
             padding: 3px 8px;
@@ -130,29 +101,129 @@
             color: white;
             margin-top: 5px;
         }
-        .status-pending {
-            background-color: #6c757d;
-        }
-        .status-running {
-            background-color: #ffc107;
-            color: #212529;
-        }
-        .status-completed {
-            background-color: #28a745;
-        }
-        .status-failed {
-            background-color: #dc3545;
-        }
-        .last-run {
+        .status-pending { background-color: #6c757d; }
+        .status-running { background-color: #ffc107; color: #212529; }
+        .status-completed { background-color: #28a745; }
+        .status-failed { background-color: #dc3545; }
+
+        .dependency-info, .execution-group-info {
+            background: #e9ecef;
+            padding: 8px;
+            border-radius: 4px;
+            margin-top: 10px;
             font-size: 12px;
-            color: #6c757d;
-            margin-top: 5px;
         }
+
+        .dependency-info strong, .execution-group-info strong {
+            color: #495057;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            font-size: 12px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .collapsible-section {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .collapsible-header {
+            background: #f8f9fa;
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #ddd;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .collapsible-content {
+            padding: 10px;
+            display: none;
+        }
+
+        .collapsible-content.active {
+            display: block;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+        }
+
+        .tab.active {
+            border: 1px solid #ddd;
+            border-bottom-color: white;
+            border-radius: 4px 4px 0 0;
+            margin-bottom: -1px;
+            background-color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .flash-message {
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            padding: 8px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .flash-message.danger {
+            color: #721c24;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message.warning {
+            color: #856404;
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+        }
+
+        .add-step-form {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 30px;
+        }
+
         .variables-section {
             margin-top: 30px;
             border-top: 1px solid #ddd;
             padding-top: 20px;
         }
+
         .variable-item {
             border: 1px solid #ddd;
             padding: 10px;
@@ -162,38 +233,22 @@
             justify-content: space-between;
             align-items: center;
         }
-        .variable-name {
-            font-weight: bold;
-        }
-        .tabs {
+
+        .control-row {
             display: flex;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #ddd;
+            gap: 5px;
+            align-items: center;
         }
-        .tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            border: 1px solid transparent;
+
+        .dependency-display {
+            margin-top: 5px;
+            font-size: 11px;
+            color: #666;
         }
-        .tab.active {
-            border: 1px solid #ddd;
-            border-bottom-color: white;
-            border-radius: 4px 4px 0 0;
-            margin-bottom: -1px;
-            background-color: white;
-        }
-        .tab-content {
-            display: none;
-        }
-        .tab-content.active {
-            display: block;
-        }
-        .card {
-            background: #f9f9f9;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            padding: 15px;
-            margin-bottom: 20px;
+
+        .dependency-arrow {
+            color: #007bff;
+            font-weight: bold;
         }
 
         /* Output Modal Styles */
@@ -210,9 +265,9 @@
 
         .modal-content {
             background-color: #fff;
-            margin: 10% auto;
+            margin: 5% auto;
             padding: 20px;
-            width: 70%;
+            width: 80%;
             max-width: 800px;
             border-radius: 8px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.2);
@@ -260,57 +315,103 @@
             color: #888;
             font-style: italic;
         }
-
-        .refresh-button {
-            margin-left: auto;
-            background-color: #6c757d;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            padding: 5px 10px;
-            cursor: pointer;
-            font-size: 14px;
-        }
     </style>
     <script>
         function showTab(tabId) {
-            // Hide all tabs
             document.querySelectorAll('.tab-content').forEach(tab => {
                 tab.classList.remove('active');
             });
-
-            // Deactivate all tab buttons
             document.querySelectorAll('.tab').forEach(tab => {
                 tab.classList.remove('active');
             });
-
-            // Show selected tab
             document.getElementById(tabId).classList.add('active');
             document.querySelector(`[onclick="showTab('${tabId}')"]`).classList.add('active');
         }
 
-        function toggleInsertForm(index, position) {
-            const formId = `insert-form-${position}-${index}`;
-            const form = document.getElementById(formId);
-
-            // Hide all other forms first
-            document.querySelectorAll('.insert-form').forEach(form => {
-                form.style.display = 'none';
-            });
-
-            // Toggle this form
-            if (form.style.display === 'block') {
-                form.style.display = 'none';
-            } else {
-                form.style.display = 'block';
-                // Set the hidden input value
-                document.getElementById(`reference-index-${position}-${index}`).value = index;
-            }
+        function toggleCollapsible(element) {
+            const content = element.nextElementSibling;
+            content.classList.toggle('active');
         }
 
-        // Modal functions
+        function executeChain(chainId, mode) {
+            let url;
+            const form = document.createElement('form');
+            form.method = 'POST';
+
+            switch(mode) {
+                case 'parallel':
+                    url = `/execute_chain_parallel/${chainId}`;
+                    const modeInput = document.createElement('input');
+                    modeInput.type = 'hidden';
+                    modeInput.name = 'execution_mode';
+                    modeInput.value = document.getElementById('parallel-mode-select').value;
+                    form.appendChild(modeInput);
+                    break;
+                case 'dependencies':
+                    url = `/execute_chain_with_dependencies/${chainId}`;
+                    break;
+                default:
+                    url = `/execute_chain/${chainId}`;
+            }
+
+            form.action = url;
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function executeChainSmart(chainId) {
+            const mode = document.getElementById('smart-parallel-mode-select').value;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/execute_chain_smart/${chainId}`;
+
+            const modeInput = document.createElement('input');
+            modeInput.type = 'hidden';
+            modeInput.name = 'execution_mode';
+            modeInput.value = mode;
+            form.appendChild(modeInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function setDependencies(chainId, stepIndex) {
+            const dependencies = document.getElementById(`dependencies-${stepIndex}`).value;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/set_step_dependencies/${chainId}/${stepIndex}`;
+
+            const depInput = document.createElement('input');
+            depInput.type = 'hidden';
+            depInput.name = 'dependencies';
+            depInput.value = dependencies;
+            form.appendChild(depInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        function setExecutionGroup(chainId, stepIndex) {
+            const group = document.getElementById(`exec-group-${stepIndex}`).value;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = `/set_step_execution_group/${chainId}/${stepIndex}`;
+
+            const groupInput = document.createElement('input');
+            groupInput.type = 'hidden';
+            groupInput.name = 'execution_group';
+            groupInput.value = group;
+            form.appendChild(groupInput);
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
         function openOutputModal(chainId, stepIndex) {
-            document.getElementById('output-modal').style.display = 'block';
+            const modal = document.getElementById('output-modal');
+            modal.dataset.chainId = chainId;
+            modal.dataset.stepIndex = stepIndex;
+            modal.style.display = 'block';
             loadStepOutput(chainId, stepIndex);
         }
 
@@ -349,6 +450,16 @@
                 });
         }
 
+        function deleteStep(chainId, stepIndex, stepName) {
+            if (confirm(`Are you sure you want to delete the step "${stepName}"?`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/delete_step/${chainId}/${stepIndex}`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
         // Close modal when clicking outside the content
         window.onclick = function(event) {
             const modal = document.getElementById('output-modal');
@@ -357,25 +468,6 @@
             }
         }
 
-        // Set up refresh button functionality
-        document.getElementById('refresh-output').addEventListener('click', function() {
-            // Extract chain ID and step index from the current URL or data attribute
-            const modal = document.getElementById('output-modal');
-            if (modal.dataset.chainId && modal.dataset.stepIndex) {
-                loadStepOutput(modal.dataset.chainId, modal.dataset.stepIndex);
-            }
-        });
-
-        // Update the openOutputModal function to store the IDs
-        function openOutputModal(chainId, stepIndex) {
-            const modal = document.getElementById('output-modal');
-            modal.dataset.chainId = chainId;
-            modal.dataset.stepIndex = stepIndex;
-            modal.style.display = 'block';
-            loadStepOutput(chainId, stepIndex);
-        }
-
-        // Initialize to show the first tab when page loads
         window.onload = function() {
             showTab('steps-tab');
         };
@@ -395,149 +487,197 @@
           {% endif %}
         {% endwith %}
 
-        <div class="chain-info">
-            <h2>Process Chain: {{ chain.name }}</h2>
-            <p>Created by: {{ chain.created_by }}</p>
-            {% if chain.processes %}
-                <form method="post" action="{{ url_for('main.execute_chain', chain_id=chain.id) }}" style="margin-top:10px;">
-                    <button type="submit" class="btn">Execute Full Chain</button>
-                </form>
-            {% endif %}
+        <h2>Process Chain: {{ chain.name }}</h2>
+        <p>Created by: {{ chain.created_by }}</p>
+
+        <!-- Smart Execution Controls Section -->
+        <div class="execution-controls">
+            <h3>Smart Execution</h3>
+
+            <div class="execution-mode-selector">
+                <div class="execution-mode">
+                    <label for="smart-parallel-mode-select">Parallel Mode (for groups with 2+ steps):</label>
+                    <select id="smart-parallel-mode-select">
+                        <option value="parallel_threads">Threads (I/O bound tasks)</option>
+                        <option value="parallel_processes">Processes (CPU bound tasks)</option>
+                    </select>
+                </div>
+
+                <div class="execution-mode">
+                    <button onclick="executeChainSmart('{{ chain.id }}')" class="btn btn-success" style="font-size: 18px; padding: 15px 25px;">
+                        🚀 Execute Chain
+                    </button>
+                </div>
+            </div>
+
+            <div style="background: #e9ecef; padding: 15px; border-radius: 4px; margin-top: 15px; font-size: 13px;">
+                <strong>Smart Execution automatically:</strong>
+                <ul style="margin: 10px 0 0 20px;">
+                    <li>Respects all step dependencies</li>
+                    <li>Runs steps sequentially when dependencies require it</li>
+                    <li>Runs steps in parallel when they're in the same execution group (2+ steps)</li>
+                    <li>Optimizes execution flow for best performance</li>
+                </ul>
+            </div>
         </div>
 
+        <!-- Tabs for different views -->
         <div class="tabs">
-            <div class="tab active" onclick="showTab('steps-tab')">Process Steps</div>
+            <div class="tab active" onclick="showTab('steps-tab')">Steps Management</div>
             <div class="tab" onclick="showTab('variables-tab')">Variables</div>
-            <div class="tab" onclick="showTab('global-variables-tab')">Global Variables</div>
+            <div class="tab" onclick="showTab('visualization-tab')">Dependency Visualization</div>
         </div>
 
+        <!-- Steps Management Tab -->
         <div id="steps-tab" class="tab-content active">
-            <h3>Process Sequence</h3>
-
             {% if chain.processes %}
-                <!-- Insert form for first position -->
-                <div class="insert-controls">
-                    <button class="insert-btn" onclick="toggleInsertForm(-1, 'before')">Insert at Start</button>
-                </div>
-                <div id="insert-form-before--1" class="insert-form">
-                    <h4>Insert Step at Beginning</h4>
-                    <form method="post" action="{{ url_for('main.insert_step', chain_id=chain.id) }}">
-                        <input type="hidden" name="position" value="before">
-                        <input type="hidden" id="reference-index-before--1" name="reference_index" value="0">
-                        <div class="form-group">
-                            <label for="step_name">Step Name:</label>
-                            <input type="text" id="step_name" name="step_name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="step_description">Step Description:</label>
-                            <textarea id="step_description" name="step_description"></textarea>
-                        </div>
-                        <button type="submit" class="btn">Insert Step</button>
-                        <button type="button" class="btn" style="background-color: #6c757d;" onclick="toggleInsertForm(-1, 'before')">Cancel</button>
-                    </form>
-                </div>
-            {% endif %}
-
-            {% for process in chain.processes %}
+                {% for process in chain.processes %}
                 <div class="process-step">
+                    <div class="step-index">{{ loop.index0 }}</div>
+
                     <div class="process-info">
-                        <h4>Step {{ loop.index }}: {{ process.name }}</h4>
+                        <h4>{{ process.name }}</h4>
                         <p>{{ process.description }}</p>
-                        <div class="status-badge status-{{ process.status }}">{{ process.status|upper }}</div>
+
+                        <span class="status-badge status-{{ process.status or 'pending' }}">
+                            {{ (process.status or 'pending').title() }}
+                        </span>
+
                         {% if process.last_run %}
                             <div class="last-run">Last run: {{ process.last_run }}</div>
                         {% endif %}
+
+                        <!-- Dependencies Display -->
+                        {% set step_deps = chain.dependencies.get(loop.index0|string, []) if chain.dependencies else [] %}
+                        {% if step_deps %}
+                            <div class="dependency-info">
+                                <strong>Dependencies:</strong>
+                                {% for dep_idx in step_deps %}
+                                    <span class="dependency-arrow">← Step {{ dep_idx }}</span>
+                                    {% if not loop.last %}, {% endif %}
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+
+                        <!-- Execution Group Display -->
+                        {% set exec_group = chain.execution_groups.get(loop.index0|string, '1') if chain.execution_groups else '1' %}
+                        <div class="execution-group-info">
+                            <strong>Execution Group:</strong> {{ exec_group }}
+                        </div>
                     </div>
+
                     <div class="process-controls">
-                        <button type="button" class="btn btn-sm"
-                                style="background-color: #17a2b8;"
-                                title="View Output"
-                                onclick="openOutputModal('{{ chain.id }}', '{{ loop.index0 }}')">
-                            📋
-                        </button>
-                        <form method="post" action="{{ url_for('main.execute_step', chain_id=chain.id, step_index=loop.index0) }}">
-                            <button type="submit" class="btn btn-sm" title="Execute this step">▶</button>
-                        </form>
-                        <form method="post" action="{{ url_for('main.restart_step', chain_id=chain.id, step_index=loop.index0) }}">
-                            <button type="submit" class="btn btn-sm" title="Reset this step" style="background-color: #dc3545;">↺</button>
-                        </form>
+                        <!-- Basic Controls -->
+                        <div class="control-row">
+                            <form action="{{ url_for('main.execute_step', chain_id=chain.id, step_index=loop.index0) }}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-success">Execute</button>
+                            </form>
+
+                            <form action="{{ url_for('main.restart_step', chain_id=chain.id, step_index=loop.index0) }}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-secondary">Reset</button>
+                            </form>
+                        </div>
+
+                        <!-- Dependency Management -->
+                        <div class="collapsible-section">
+                            <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                                Dependencies ▼
+                            </div>
+                            <div class="collapsible-content">
+                                <div class="form-group">
+                                    <label>Depends on steps (comma-separated indices):</label>
+                                    <input type="text"
+                                           id="dependencies-{{ loop.index0 }}"
+                                           value="{{ step_deps|join(',') if step_deps else '' }}"
+                                           placeholder="e.g., 0,1,2">
+                                    <button onclick="setDependencies('{{ chain.id }}', {{ loop.index0 }})"
+                                            class="btn btn-sm btn-info" style="margin-top: 5px;">
+                                        Set Dependencies
+                                    </button>
+                                </div>
+                                <small>Available steps:
+                                    {% for i in range(chain.processes|length) %}
+                                        {% if i != loop.index0 %}{{ i }}{% if not loop.last %}, {% endif %}{% endif %}
+                                    {% endfor %}
+                                </small>
+                            </div>
+                        </div>
+
+                        <!-- Execution Group Management -->
+                        <div class="collapsible-section">
+                            <div class="collapsible-header" onclick="toggleCollapsible(this)">
+                                Execution Group ▼
+                            </div>
+                            <div class="collapsible-content">
+                                <div class="form-group">
+                                    <label>Execution Group:</label>
+                                    <select id="exec-group-{{ loop.index0 }}">
+                                        <option value="1" {% if exec_group == '1' %}selected{% endif %}>Group 1</option>
+                                        <option value="2" {% if exec_group == '2' %}selected{% endif %}>Group 2</option>
+                                        <option value="3" {% if exec_group == '3' %}selected{% endif %}>Group 3</option>
+                                        <option value="4" {% if exec_group == '4' %}selected{% endif %}>Group 4</option>
+                                        <option value="5" {% if exec_group == '5' %}selected{% endif %}>Group 5</option>
+                                    </select>
+                                    <button onclick="setExecutionGroup('{{ chain.id }}', {{ loop.index0 }})"
+                                            class="btn btn-sm btn-warning" style="margin-top: 5px;">
+                                        Set Group
+                                    </button>
+                                </div>
+                                <small>Steps in the same group can run in parallel</small>
+                            </div>
+                        </div>
+
+                        <!-- Delete Step Control -->
+                        <div class="control-row">
+                            <button type="button" onclick="deleteStep('{{ chain.id }}', {{ loop.index0 }}, '{{ process.name }}')" class="btn btn-sm btn-danger">
+                                Delete Step
+                            </button>
+                        </div>
                     </div>
                 </div>
-
-                <!-- Insert controls for adding steps between existing steps -->
-                <div class="insert-controls">
-                    <button class="insert-btn" onclick="toggleInsertForm({{ loop.index0 }}, 'after')">Insert After Step {{ loop.index }}</button>
-                </div>
-
-                <!-- Insert form for after this step -->
-                <div id="insert-form-after-{{ loop.index0 }}" class="insert-form">
-                    <h4>Insert Step After Step {{ loop.index }}</h4>
-                    <form method="post" action="{{ url_for('main.insert_step', chain_id=chain.id) }}">
-                        <input type="hidden" name="position" value="after">
-                        <input type="hidden" id="reference-index-after-{{ loop.index0 }}" name="reference_index" value="{{ loop.index0 }}">
-                        <div class="form-group">
-                            <label for="step_name">Step Name:</label>
-                            <input type="text" id="step_name" name="step_name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="step_description">Step Description:</label>
-                            <textarea id="step_description" name="step_description"></textarea>
-                        </div>
-                        <button type="submit" class="btn">Insert Step</button>
-                        <button type="button" class="btn" style="background-color: #6c757d;" onclick="toggleInsertForm({{ loop.index0 }}, 'after')">Cancel</button>
-                    </form>
-                </div>
-            {% endfor %}
-
-            {% if not chain.processes %}
-                <p>This chain has no processes yet. Add steps below.</p>
+                {% endfor %}
+            {% else %}
+                <p>No steps in this chain yet. Add some steps below!</p>
             {% endif %}
 
+            <!-- Add Step Form -->
             <div class="add-step-form">
-                <h3>Add Custom Process Step</h3>
-                <form method="post" action="{{ url_for('main.add_step', chain_id=chain.id) }}">
+                <h3>Add New Step</h3>
+                <form action="{{ url_for('main.add_step', chain_id=chain.id) }}" method="post">
                     <div class="form-group">
                         <label for="step_name">Step Name:</label>
                         <input type="text" id="step_name" name="step_name" required>
                     </div>
                     <div class="form-group">
                         <label for="step_description">Step Description:</label>
-                        <textarea id="step_description" name="step_description"></textarea>
+                        <textarea id="step_description" name="step_description" placeholder="Describe what this step does..."></textarea>
                     </div>
                     <button type="submit" class="btn">Add Step</button>
                 </form>
             </div>
         </div>
 
+        <!-- Variables Tab -->
         <div id="variables-tab" class="tab-content">
-            <h3>Chain Variables</h3>
-
-            <div class="card" style="margin-bottom: 20px;">
-                <h4>Using Variables in Processes</h4>
-                <p>You can reference variables in your process steps using the syntax: <code>${variable_name}</code></p>
-                <p>Chain variables take precedence over global variables with the same name.</p>
-            </div>
-
-            {% if chain.variables %}
-                {% for var_name, var_value in chain.variables.items() %}
+            <div class="variables-section">
+                <h3>Chain Variables</h3>
+                {% if chain.variables %}
+                    {% for var_name, var_value in chain.variables.items() %}
                     <div class="variable-item">
                         <div>
-                            <div class="variable-name">{{ var_name }}</div>
-                            <div>Value: {{ var_value }}</div>
-                            <div><small>Reference as: <code>${{ '${' }}{{ var_name }}}</code></small></div>
+                            <span class="variable-name">{{ var_name }}</span>: {{ var_value }}
                         </div>
-                        <form method="post" action="{{ url_for('main.delete_chain_variable', chain_id=chain.id, var_name=var_name) }}">
-                            <button type="submit" class="btn btn-sm" style="background-color: #dc3545;">Delete</button>
+                        <form action="{{ url_for('main.delete_chain_variable', chain_id=chain.id, var_name=var_name) }}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                         </form>
                     </div>
-                {% endfor %}
-            {% else %}
-                <p>No chain-specific variables defined yet.</p>
-            {% endif %}
+                    {% endfor %}
+                {% else %}
+                    <p>No chain variables defined.</p>
+                {% endif %}
 
-            <div class="add-step-form">
-                <h3>Add Chain Variable</h3>
-                <form method="post" action="{{ url_for('main.add_chain_variable', chain_id=chain.id) }}">
+                <h4>Add Chain Variable</h4>
+                <form action="{{ url_for('main.add_chain_variable', chain_id=chain.id) }}" method="post">
                     <div class="form-group">
                         <label for="var_name">Variable Name:</label>
                         <input type="text" id="var_name" name="var_name" required>
@@ -551,31 +691,48 @@
             </div>
         </div>
 
-        <div id="global-variables-tab" class="tab-content">
-            <h3>Global Variables (Available to All Chains)</h3>
+        <!-- Visualization Tab -->
+        <div id="visualization-tab" class="tab-content">
+            <h3>Dependency Visualization</h3>
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px;">
+                <h4>Execution Flow Overview</h4>
 
-            <div class="card" style="margin-bottom: 20px;">
-                <h4>Using Global Variables</h4>
-                <p>Global variables can be referenced in any process using: <code>${variable_name}</code></p>
-                <p>If a chain has a variable with the same name, the chain's value will be used.</p>
-            </div>
+                {% if chain.processes %}
+                    {% for process in chain.processes %}
+                        {% set step_deps = chain.dependencies.get(loop.index0|string, []) if chain.dependencies else [] %}
+                        {% set exec_group = chain.execution_groups.get(loop.index0|string, '1') if chain.execution_groups else '1' %}
 
-            {% if global_vars %}
-                {% for var_name, var_value in global_vars.items() %}
-                    <div class="variable-item">
-                        <div>
-                            <div class="variable-name">{{ var_name }}</div>
-                            <div>Value: {{ var_value }}</div>
-                            <div><small>Reference as: <code>{{ '${' }}{{ var_name }}}</code></small></div>
+                        <div style="margin: 10px 0; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background: white;">
+                            <strong>Step {{ loop.index0 }}: {{ process.name }}</strong>
+                            <span style="background: #17a2b8; color: white; padding: 2px 6px; border-radius: 3px; font-size: 11px; margin-left: 10px;">
+                                Group {{ exec_group }}
+                            </span>
+
+                            {% if step_deps %}
+                                <div style="margin-top: 5px; font-size: 12px; color: #666;">
+                                    <span class="dependency-arrow">←</span> Depends on:
+                                    {% for dep_idx in step_deps %}
+                                        Step {{ dep_idx }} ({{ chain.processes[dep_idx].name }})
+                                        {% if not loop.last %}, {% endif %}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
                         </div>
-                        <div>
-                            <em>Global variable (read-only)</em>
-                        </div>
+                    {% endfor %}
+
+                    <div style="margin-top: 20px; padding: 15px; background: #e9ecef; border-radius: 4px;">
+                        <h5>Execution Modes Explained:</h5>
+                        <ul style="font-size: 13px;">
+                            <li><strong>Sequential:</strong> Steps run one after another in order</li>
+                            <li><strong>Parallel (Threads):</strong> All steps run simultaneously using threads (good for I/O operations)</li>
+                            <li><strong>Parallel (Processes):</strong> All steps run simultaneously using processes (good for CPU-intensive tasks)</li>
+                            <li><strong>Dependency-Aware:</strong> Steps run in parallel when possible, respecting dependencies</li>
+                        </ul>
                     </div>
-                {% endfor %}
-            {% else %}
-                <p>No global variables defined yet. Add them from the Dashboard.</p>
-            {% endif %}
+                {% else %}
+                    <p>No steps to visualize. Add some steps first!</p>
+                {% endif %}
+            </div>
         </div>
     </div>
 
@@ -583,16 +740,16 @@
     <div id="output-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3 id="output-title" class="modal-title">Output</h3>
-                <div>
-                    <button id="refresh-output" class="refresh-button" title="Refresh Output">↻ Refresh</button>
-                    <button class="close-button" onclick="closeOutputModal()">&times;</button>
-                </div>
+                <h2 class="modal-title" id="output-title">Output</h2>
+                <button class="close-button" onclick="closeOutputModal()">&times;</button>
             </div>
-            <div id="output-content" class="output-container">
-                <div class="empty-output">No output available</div>
+            <div class="modal-body">
+                <div class="output-container" id="output-content">
+                    <!-- Output content will be loaded here -->
+                </div>
             </div>
         </div>
     </div>
 </body>
 </html>
+
